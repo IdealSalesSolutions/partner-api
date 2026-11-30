@@ -223,8 +223,9 @@ tags:
       - with a different title, name, mobile or property, it is refused with `409 details_differ`
       and
         changes nothing: those details are fixed by the first create, and only the customer corrects them,
-        in the journey. For a fresh `handoffUrl` without sending the application again, call
-        `issueHandoff`.
+        in the journey. We store names and address lines without leading or trailing spaces, so a
+        difference only in those is no difference. For a fresh `handoffUrl` without sending the
+        application again, call `issueHandoff`.
       - with a different customer email, it is refused with `409 email_conflict`.
 
       - with a changed quote, it is an amend: the key needs `applications:amend` as well (otherwise
@@ -906,6 +907,9 @@ paths:
             earlier unused one stops working. Once the application has ended (declined, withdrawn,
             cancelled, expired, paid out, refunded or repaid) the call is refused with 409
             invalid_state and no handoffUrl is issued."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -974,6 +978,9 @@ paths:
                 $ref: "#/components/schemas/CreatedApplication"
         "201":
           description: Created.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -1263,6 +1270,9 @@ paths:
                 $ref: "#/components/schemas/CreatedApplication"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1300,6 +1310,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1372,6 +1385,9 @@ paths:
       responses:
         "200":
           description: The Application with this partnerReference.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -1439,6 +1455,9 @@ paths:
                 $ref: "#/components/schemas/Application"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1457,6 +1476,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1506,6 +1528,9 @@ paths:
       responses:
         "200":
           description: The Application.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -1573,6 +1598,9 @@ paths:
                 $ref: "#/components/schemas/Application"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1591,6 +1619,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1758,6 +1789,9 @@ paths:
       responses:
         "201":
           description: The Quote was replaced.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -1839,6 +1873,9 @@ paths:
                 $ref: "#/components/schemas/Application"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1865,6 +1902,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1882,6 +1922,9 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           description: invalid_state when the application is not created, in progress, submitted or approved.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1903,6 +1946,9 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "501":
           description: Not yet available.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -1978,6 +2024,9 @@ paths:
       responses:
         "201":
           description: A handoff URL was issued.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -1995,6 +2044,9 @@ paths:
                 $ref: "#/components/schemas/Handoff"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2039,6 +2091,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2057,6 +2112,9 @@ paths:
         "409":
           description: invalid_state when the application has ended, or when an optionId other than the one
             chosen is sent once the application is past created or the customer has chosen.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2084,6 +2142,9 @@ paths:
         "422":
           description: product_unavailable when optionId is not one of your options for the application's
             amount now (detail names optionId). Nothing was written.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2167,6 +2228,9 @@ paths:
             lender acknowledges, signalled by your webhook. This response binds the Idempotency-Key:
             a retry with the same key gets 202 again, with the application as it is then, even once
             it has moved on."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -2234,6 +2298,9 @@ paths:
                 $ref: "#/components/schemas/Application"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2260,6 +2327,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2278,8 +2348,12 @@ paths:
         "409":
           description: "invalid_state when the application isn't signed and no earlier 202 for it bound the
             Idempotency-Key; idempotency_key_conflict when the Idempotency-Key is bound by a 202 for
-            a different application of yours. A 409 stores nothing: the key stays unbound, and a
+            a different application of yours. The key is checked first, so when both apply the
+            answer is idempotency_key_conflict. A 409 stores nothing: the key stays unbound, and a
             later call with it gets a fresh answer."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2398,6 +2472,9 @@ paths:
           description: "Refund requested: the Refund, pending. This response binds the Idempotency-Key: a
             retry with the same key gets 202 again, with the Refund as it is then, even once it has
             completed or failed."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -2419,6 +2496,9 @@ paths:
         "400":
           description: "The request does not match the contract: the application id, the Idempotency-Key or
             the body (an amount below 1p is a 400)."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2453,6 +2533,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2475,6 +2558,9 @@ paths:
             refund request is open, which may be one shown failed that still holds the open slot
             (see Refund.failedAt). idempotency_key_conflict when the key is bound by a 202 for
             another application, amount or reason. A 409 stores nothing."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2520,6 +2606,9 @@ paths:
           description: "When no earlier 202 bound the Idempotency-Key: amount_exceeds_balance when the amount
             is more than can be refunded now (refundableBalance carries it), or currency_mismatch
             when it is not in GBP. A 422 stores nothing."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2579,6 +2668,9 @@ paths:
       responses:
         "200":
           description: The application's refunds and its refundable balance.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -2605,6 +2697,9 @@ paths:
                 $ref: "#/components/schemas/Refunds"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2623,6 +2718,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2690,6 +2788,9 @@ paths:
       responses:
         "200":
           description: Your finance options for the amount; empty when none covers it.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/json:
               examples:
@@ -2744,6 +2845,9 @@ paths:
                 $ref: "#/components/schemas/FinanceOptions"
         "400":
           description: The request does not match the contract.
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -2762,6 +2866,9 @@ paths:
         "403":
           description: "insufficient_scope: the key is valid but lacks a scope this request needs, named in
             detail. Nothing was written."
+          headers:
+            X-Request-Id:
+              $ref: "#/components/headers/RequestId"
           content:
             application/problem+json:
               examples:
@@ -4078,9 +4185,20 @@ components:
       required: true
       name: applicationId
       in: path
+  headers:
+    RequestId:
+      description: "This request's id: quote it when you ask us about a request. A UUID you send as
+        X-Request-Id is used; any other value is replaced with one of ours."
+      required: true
+      schema:
+        type: string
+        format: uuid
   responses:
     Unauthorized:
       description: Missing or invalid partner API key.
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
       content:
         application/problem+json:
           examples:
@@ -4095,6 +4213,9 @@ components:
             $ref: "#/components/schemas/Problem"
     NotFound:
       description: Not found.
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
       content:
         application/problem+json:
           examples:
@@ -4115,6 +4236,9 @@ components:
         when the application has ended, when the quote changes and the application is not created or
         in progress, or when the optionId changes once the application is past created or the
         customer has chosen."
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
       content:
         application/problem+json:
           examples:
@@ -4172,6 +4296,9 @@ components:
         including VAT is outside every offered product's loan amounts). On createApplication,
         product_unavailable naming optionId also refuses an optionId that is not one of your options
         for the quote's total now."
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
       content:
         application/problem+json:
           examples:
@@ -4258,6 +4385,8 @@ components:
             example: "1"
           required: true
           description: Whole seconds to wait before retrying.
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
       content:
         application/problem+json:
           examples:
@@ -4273,6 +4402,9 @@ components:
             $ref: "#/components/schemas/RateLimitedProblem"
     ContentTooLarge:
       description: "too_large: the body is over 1,048,576 bytes. Nothing was done."
+      headers:
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
       content:
         application/problem+json:
           examples:
@@ -4298,6 +4430,8 @@ components:
             example: "1"
           required: true
           description: Whole seconds to wait before retrying.
+        X-Request-Id:
+          $ref: "#/components/headers/RequestId"
       content:
         application/problem+json:
           examples:

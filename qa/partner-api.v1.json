@@ -47,7 +47,7 @@
     {
       "name": "idempotency",
       "x-displayName": "Idempotency and retries",
-      "description": "**createApplication is idempotent on `partnerReference`.** If a create times out, send the same\nrequest again. For a `partnerReference` you have already used:\n\n- with the same customer email, it answers `200` with the Application and a fresh `handoffUrl`,\n  creating nothing; the earlier unused `handoffUrl` stops working.\n- with a different title, name, mobile or property, it is refused with `409 details_differ` and\n  changes nothing: those details are fixed by the first create, and only the customer corrects them,\n  in the journey. For a fresh `handoffUrl` without sending the application again, call\n  `issueHandoff`.\n- with a different customer email, it is refused with `409 email_conflict`.\n- with a changed quote, it is an amend: the key needs `applications:amend` as well (otherwise\n  `403 insufficient_scope`, nothing changed), and the application must be created or in progress\n  (otherwise `409 invalid_state`).\n- once the application has ended (declined, withdrawn, cancelled, expired, paid out, refunded or\n  repaid), it is refused with `409 invalid_state`.\n\n**amendApplication replaces the whole quote.** It answers `201` while the application is created\nor in progress. From submitted or approved an amend will move the application back to in progress;\nthat is not yet available and answers `501`. From any other status it is refused with\n`409 invalid_state`.\n\n**fulfilApplication** tells us the customer has received what they financed. It takes an\n`Idempotency-Key`, its rules are on the operation, and answers `202`: the application stays\nsigned until the lender acknowledges, then your webhook receives signed to fulfilled. Nothing\nfulfils an application otherwise, and a request cannot be withdrawn.\n\n**requestRefund** takes an `Idempotency-Key`; its rules are on the operation. Your webhook\nreceives `application.refund_updated` as each refund is accepted, completes or fails, and\n`listRefunds` reads them with the refundable balance.\n\n**Webhooks** are retried with growing gaps for 24 hours, then marked failed. Read the application\nwith `getApplication` to catch up. A partner admin can resend any delivered or failed event from\nthe partner admin's Webhooks page, and Ideal can too; a resent event arrives after any later ones\nalready delivered.",
+      "description": "**createApplication is idempotent on `partnerReference`.** If a create times out, send the same\nrequest again. For a `partnerReference` you have already used:\n\n- with the same customer email, it answers `200` with the Application and a fresh `handoffUrl`,\n  creating nothing; the earlier unused `handoffUrl` stops working.\n- with a different title, name, mobile or property, it is refused with `409 details_differ` and\n  changes nothing: those details are fixed by the first create, and only the customer corrects them,\n  in the journey. We store names and address lines without leading or trailing spaces, so a\n  difference only in those is no difference. For a fresh `handoffUrl` without sending the\n  application again, call `issueHandoff`.\n- with a different customer email, it is refused with `409 email_conflict`.\n- with a changed quote, it is an amend: the key needs `applications:amend` as well (otherwise\n  `403 insufficient_scope`, nothing changed), and the application must be created or in progress\n  (otherwise `409 invalid_state`).\n- once the application has ended (declined, withdrawn, cancelled, expired, paid out, refunded or\n  repaid), it is refused with `409 invalid_state`.\n\n**amendApplication replaces the whole quote.** It answers `201` while the application is created\nor in progress. From submitted or approved an amend will move the application back to in progress;\nthat is not yet available and answers `501`. From any other status it is refused with\n`409 invalid_state`.\n\n**fulfilApplication** tells us the customer has received what they financed. It takes an\n`Idempotency-Key`, its rules are on the operation, and answers `202`: the application stays\nsigned until the lender acknowledges, then your webhook receives signed to fulfilled. Nothing\nfulfils an application otherwise, and a request cannot be withdrawn.\n\n**requestRefund** takes an `Idempotency-Key`; its rules are on the operation. Your webhook\nreceives `application.refund_updated` as each refund is accepted, completes or fails, and\n`listRefunds` reads them with the refundable balance.\n\n**Webhooks** are retried with growing gaps for 24 hours, then marked failed. Read the application\nwith `getApplication` to catch up. A partner admin can resend any delivered or failed event from\nthe partner admin's Webhooks page, and Ideal can too; a resent event arrives after any later ones\nalready delivered.",
       "x-traitTag": true
     },
     {
@@ -385,6 +385,11 @@
         "responses": {
           "200": {
             "description": "An Application already exists for this partnerReference and customer email. A changed quote is an amend: it needs the applications:amend scope as well (otherwise 403 insufficient_scope), and replaces the Quote in force while the application is created or in progress (otherwise 409 invalid_state). The customer's title, name and mobile and the property must be those the first create sent: other details are refused with 409 details_differ and change nothing. Each call returns a fresh handoffUrl, and every earlier unused one stops working. Once the application has ended (declined, withdrawn, cancelled, expired, paid out, refunded or repaid) the call is refused with 409 invalid_state and no handoffUrl is issued.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -471,6 +476,11 @@
           },
           "201": {
             "description": "Created.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -830,6 +840,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -875,6 +890,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -962,6 +982,11 @@
         "responses": {
           "200": {
             "description": "The Application with this partnerReference.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -1047,6 +1072,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1072,6 +1102,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1138,6 +1173,11 @@
         "responses": {
           "200": {
             "description": "The Application.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -1223,6 +1263,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1248,6 +1293,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1367,6 +1417,11 @@
         "responses": {
           "201": {
             "description": "The Quote was replaced.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -1471,6 +1526,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1506,6 +1566,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1531,6 +1596,11 @@
           },
           "409": {
             "description": "invalid_state when the application is not created, in progress, submitted or approved.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1562,6 +1632,11 @@
           },
           "501": {
             "description": "Not yet available.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1647,6 +1722,11 @@
         "responses": {
           "201": {
             "description": "A handoff URL was issued.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -1673,6 +1753,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1728,6 +1813,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1753,6 +1843,11 @@
           },
           "409": {
             "description": "invalid_state when the application has ended, or when an optionId other than the one chosen is sent once the application is past created or the customer has chosen.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1788,6 +1883,11 @@
           },
           "422": {
             "description": "product_unavailable when optionId is not one of your options for the application's amount now (detail names optionId). Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1864,6 +1964,11 @@
         "responses": {
           "202": {
             "description": "Fulfilment requested. The application is still signed; it becomes fulfilled when the lender acknowledges, signalled by your webhook. This response binds the Idempotency-Key: a retry with the same key gets 202 again, with the application as it is then, even once it has moved on.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -1949,6 +2054,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -1984,6 +2094,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2008,7 +2123,12 @@
             "$ref": "#/components/responses/NotFound"
           },
           "409": {
-            "description": "invalid_state when the application isn't signed and no earlier 202 for it bound the Idempotency-Key; idempotency_key_conflict when the Idempotency-Key is bound by a 202 for a different application of yours. A 409 stores nothing: the key stays unbound, and a later call with it gets a fresh answer.",
+            "description": "invalid_state when the application isn't signed and no earlier 202 for it bound the Idempotency-Key; idempotency_key_conflict when the Idempotency-Key is bound by a 202 for a different application of yours. The key is checked first, so when both apply the answer is idempotency_key_conflict. A 409 stores nothing: the key stays unbound, and a later call with it gets a fresh answer.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2120,6 +2240,11 @@
         "responses": {
           "202": {
             "description": "Refund requested: the Refund, pending. This response binds the Idempotency-Key: a retry with the same key gets 202 again, with the Refund as it is then, even once it has completed or failed.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -2148,6 +2273,11 @@
           },
           "400": {
             "description": "The request does not match the contract: the application id, the Idempotency-Key or the body (an amount below 1p is a 400).",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2193,6 +2323,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2218,6 +2353,11 @@
           },
           "409": {
             "description": "When no earlier 202 bound the Idempotency-Key: invalid_state when the application is not signed, fulfilled or paid_out; refund_unavailable when refunds for this application cannot yet be requested through the API (contact Ideal); refund_pending when another refund request is open, which may be one shown failed that still holds the open slot (see Refund.failedAt). idempotency_key_conflict when the key is bound by a 202 for another application, amount or reason. A 409 stores nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2273,6 +2413,11 @@
           },
           "422": {
             "description": "When no earlier 202 bound the Idempotency-Key: amount_exceeds_balance when the amount is more than can be refunded now (refundableBalance carries it), or currency_mismatch when it is not in GBP. A 422 stores nothing.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2349,6 +2494,11 @@
         "responses": {
           "200": {
             "description": "The application's refunds and its refundable balance.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -2388,6 +2538,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2413,6 +2568,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2490,6 +2650,11 @@
         "responses": {
           "200": {
             "description": "Your finance options for the amount; empty when none covers it.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/json": {
                 "examples": {
@@ -2566,6 +2731,11 @@
           },
           "400": {
             "description": "The request does not match the contract.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -2591,6 +2761,11 @@
           },
           "403": {
             "description": "insufficient_scope: the key is valid but lacks a scope this request needs, named in detail. Nothing was written.",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "examples": {
@@ -4298,9 +4473,24 @@
         "in": "path"
       }
     },
+    "headers": {
+      "RequestId": {
+        "description": "This request's id: quote it when you ask us about a request. A UUID you send as X-Request-Id is used; any other value is replaced with one of ours.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
     "responses": {
       "Unauthorized": {
         "description": "Missing or invalid partner API key.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
         "content": {
           "application/problem+json": {
             "examples": {
@@ -4322,6 +4512,11 @@
       },
       "NotFound": {
         "description": "Not found.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
         "content": {
           "application/problem+json": {
             "examples": {
@@ -4343,6 +4538,11 @@
       },
       "Conflict": {
         "description": "email_conflict when the partnerReference belongs to a different customer email; details_differ when the customer's title, name or mobile, or the property, differs from what the first create sent (nothing is changed and no handoffUrl is issued: the customer corrects their own details in the journey, and issueHandoff gives a fresh handoffUrl); invalid_state when the application has ended, when the quote changes and the application is not created or in progress, or when the optionId changes once the application is past created or the customer has chosen.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
         "content": {
           "application/problem+json": {
             "examples": {
@@ -4405,6 +4605,11 @@
       },
       "Unprocessable": {
         "description": "The quote is refused: currency_mismatch (not GBP, or not one currency), invalid_line_item (detail names the item and the rule), total_out_of_range (our total including VAT is not above zero, or is over 1000000000, £10,000,000.00), total_mismatch (expectedTotal differs from ours; totals carries ours), product_unavailable (no finance product is offered for a new or changed quote now), or amount_out_of_bounds (the total including VAT is outside every offered product's loan amounts). On createApplication, product_unavailable naming optionId also refuses an optionId that is not one of your options for the quote's total now.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
         "content": {
           "application/problem+json": {
             "examples": {
@@ -4511,6 +4716,9 @@
             },
             "required": true,
             "description": "Whole seconds to wait before retrying."
+          },
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
           }
         },
         "content": {
@@ -4535,6 +4743,11 @@
       },
       "ContentTooLarge": {
         "description": "too_large: the body is over 1,048,576 bytes. Nothing was done.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
         "content": {
           "application/problem+json": {
             "examples": {
@@ -4567,6 +4780,9 @@
             },
             "required": true,
             "description": "Whole seconds to wait before retrying."
+          },
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
           }
         },
         "content": {
