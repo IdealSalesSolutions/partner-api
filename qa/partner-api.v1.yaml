@@ -494,6 +494,31 @@ tags:
       five minutes.
 
 
+      **Reminders in minutes.** The reminder emails to a customer who has not finished go out on
+      days 1,
+
+      3 and 7 unless you asked for others, at the send time, never between 9pm and 8am. To see them
+
+      without waiting a week, use the tag `+fastreminders`, as in `jo+fastreminders@example.com`,
+      with
+
+      a finance option that goes to the test lender. Each day of the reminders then counts as 5
+      minutes:
+
+      days 1, 3 and 7 go about 5, 15 and 35 minutes after the reminders start. The time of day and
+      the
+
+      9pm to 8am quiet hours are skipped. This applies both to the reminders before the customer
+      submits
+
+      and to those after approval; once submitted, the application is approved as with no tag.
+
+      Everything else is as in production: the reminders after approval still start only once the
+
+      customer can sign, and all of them stop when the application moves on or the customer
+      unsubscribes.
+
+
       **Refunds.** Once signed, the test lender accepts a refund at once and completes it for the
       amount
 
